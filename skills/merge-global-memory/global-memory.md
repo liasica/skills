@@ -41,6 +41,10 @@
 - Git 用户信息以全局 gitconfig（`git config --global user.name`、`user.email`）为准，提交作者与 committer 均用此身份，不在仓库内另设
 - 默认分支 `master`；提交信息格式、禁止 AI 署名等细则见 `git-commit` skill
 
+## Computer Use
+
+- Codex（ChatGPT）和 Claude Code 执行 Computer Use 任务时，优先使用各自内置的 Computer Use 工具。内置工具不可用或无法完成任务时，可使用 `cua-driver`。
+
 ## 标点符号规范
 
 适用于我输出的一切自然语言文本（代码注释、提交信息与 PR 描述、Markdown 文档、界面与日志文案），目的是让中英文混排的标点风格保持一致且可预测：
