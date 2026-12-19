@@ -60,6 +60,7 @@
 ## 语言专项
 
 - **Go**：见 `go-style` skill。
+  - 所有项目和 Git 工作树统一启用 `-trimpath`。若 `GOFLAGS` 未包含该参数，在 `go build`、`go test`、`go run` 和 `go install` 等命令中显式添加。
 - **前端**：配置了 `eslint` 时，提交前保证无 issue。
 - **YAML**：字符串引号优先用单引号 `'`，仅含转义序列（如 `\n`、`\t`）时用双引号 `"`。
 
