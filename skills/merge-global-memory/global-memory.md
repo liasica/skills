@@ -63,6 +63,11 @@
 
 - **Go**：见 `go-style` skill。
   - 所有项目和 Git 工作树统一启用 `-trimpath`。若 `GOFLAGS` 未包含该参数，在 `go build`、`go test`、`go run` 和 `go install` 等命令中显式添加。
+- **Rust**：控制 `target` 体积，适用于所有项目和 Git 工作树。
+  - 在 `~/.cargo/config.toml` 中统一精简调试信息：`[profile.dev]` 设 `debug = 'line-tables-only'`，`[profile.dev.package.'*']` 设 `debug = false`，项目内不重复设置。断点调试需要查看变量时，单次追加 `--config "profile.dev.debug='full'"`。
+  - 单个 `target` 超过 15 GB 或 14 天未编译时，清理其中的中间产物。
+  - 同一工作树的检查、测试和运行尽量使用同一组特性与参数，共用默认的 `target`。需要隔离时把 `CARGO_TARGET_DIR` 设到临时目录，用完删除。
+  - 验证脚本、日志、截图和下载的安装包放临时目录，不放 `target`。工作树用完后连同 `target` 一起删除。
 - **前端**：配置了 `eslint` 时，提交前保证无 issue。
 - **YAML**：字符串引号优先用单引号 `'`，仅含转义序列（如 `\n`、`\t`）时用双引号 `"`。
 
