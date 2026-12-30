@@ -68,6 +68,7 @@
   - 单个 `target` 超过 15 GB 或 14 天未编译时，清理其中的中间产物。
   - 同一工作树的检查、测试和运行尽量使用同一组特性与参数，共用默认的 `target`。需要隔离时把 `CARGO_TARGET_DIR` 设到临时目录，用完删除。
   - 验证脚本、日志、截图和下载的安装包放临时目录，不放 `target`。工作树用完后连同 `target` 一起删除。
+  - Self-hosted Runner：编译 Rust 的服务器设置每日定时清理，单个 `target` 的中间产物超过 10 GB 或 90 天未编译时清理，正在编译的跳过。工作流编译调试或测试产物时设 `CARGO_INCREMENTAL: '0'`、`CARGO_PROFILE_DEV_DEBUG: '0'` 和 `CARGO_PROFILE_TEST_DEBUG: '0'`。检出时设 `clean: false`，再用 `git clean -ffdx -e target/` 清理其余文件。`target`、`CARGO_HOME` 和 `RUSTUP_HOME` 放在实例的 `_work` 内，升级工具链后删除旧版本。
 - **前端**：配置了 `eslint` 时，提交前保证无 issue。
 - **YAML**：字符串引号优先用单引号 `'`，仅含转义序列（如 `\n`、`\t`）时用双引号 `"`。
 
