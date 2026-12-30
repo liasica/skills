@@ -63,12 +63,16 @@
 
 - **Go**：见 `go-style` skill。
   - 所有项目和 Git 工作树统一启用 `-trimpath`。若 `GOFLAGS` 未包含该参数，在 `go build`、`go test`、`go run` 和 `go install` 等命令中显式添加。
-- **Rust**：控制 `target` 体积，适用于所有项目和 Git 工作树。
+- **Rust**：控制 `target` 与缓存的体积，适用于所有项目和 Git 工作树。
   - 在 `~/.cargo/config.toml` 中统一精简调试信息：`[profile.dev]` 设 `debug = 'line-tables-only'`，`[profile.dev.package.'*']` 设 `debug = false`，项目内不重复设置。断点调试需要查看变量时，单次追加 `--config "profile.dev.debug='full'"`。
   - 单个 `target` 超过 15 GB 或 14 天未编译时，清理其中的中间产物。
   - 同一工作树的检查、测试和运行尽量使用同一组特性与参数，共用默认的 `target`。需要隔离时把 `CARGO_TARGET_DIR` 设到临时目录，用完删除。
   - 验证脚本、日志、截图和下载的安装包放临时目录，不放 `target`。工作树用完后连同 `target` 一起删除。
-  - Self-hosted Runner：编译 Rust 的服务器设置每日定时清理，单个 `target` 的中间产物超过 10 GB 或 90 天未编译时清理，正在编译的跳过。工作流编译调试或测试产物时设 `CARGO_INCREMENTAL: '0'`、`CARGO_PROFILE_DEV_DEBUG: '0'` 和 `CARGO_PROFILE_TEST_DEBUG: '0'`。检出时设 `clean: false`，再用 `git clean -ffdx -e target/` 清理其余文件。`target`、`CARGO_HOME` 和 `RUSTUP_HOME` 放在实例的 `_work` 内，升级工具链后删除旧版本。
+  - Self-hosted Runner：编译 Rust 的服务器设置每日定时清理，单个 `target` 的中间产物超过 10 GB 或 90 天未编译时清理，正在编译的跳过。检出时设 `clean: false`，再用 `git clean -ffdx -e target/` 清理其余文件。`target`、`CARGO_HOME` 和 `RUSTUP_HOME` 放在实例的 `_work` 内，升级工具链后删除旧版本。
+  - 工作流：编译调试或测试产物时设 `CARGO_INCREMENTAL: '0'`、`CARGO_PROFILE_DEV_DEBUG: '0'` 和 `CARGO_PROFILE_TEST_DEBUG: '0'`。
+  - Cargo 缓存按 `github-actions` skill 的缓存规则保存，每个平台只留一份，内容为 `~/.cargo/registry/index`、`~/.cargo/registry/cache`、`~/.cargo/git/db` 和 `target`。
+  - 缓存键依次为用途、平台、`rust-toolchain.toml` 的哈希和 `Cargo.lock` 的哈希。`restore-keys` 保留到工具链哈希，更换 Rust 版本后重新积累。
+  - 保存前运行 `cargo clean --workspace --frozen`，只留依赖的产物。发布构建加 `--release`，用 `--target` 编译的再加相同的 `--target`。
 - **前端**：配置了 `eslint` 时，提交前保证无 issue。
 - **YAML**：字符串引号优先用单引号 `'`，仅含转义序列（如 `\n`、`\t`）时用双引号 `"`。
 
