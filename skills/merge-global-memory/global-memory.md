@@ -65,6 +65,8 @@
   - 所有项目和 Git 工作树统一启用 `-trimpath`。若 `GOFLAGS` 未包含该参数，在 `go build`、`go test`、`go run` 和 `go install` 等命令中显式添加。
 - **Rust**：控制 `target` 与缓存的体积，适用于所有项目和 Git 工作树。
   - 在 `~/.cargo/config.toml` 中统一精简调试信息：`[profile.dev]` 设 `debug = 'line-tables-only'`，`[profile.dev.package.'*']` 设 `debug = false`，项目内不重复设置。断点调试需要查看变量时，单次追加 `--config "profile.dev.debug='full'"`。
+  - 编译缓存统一用 `sccache`，所有项目和工作树共用，项目内不另设。在 `~/.cargo/config.toml` 中把 `build.rustc-wrapper` 设为它的绝对路径，在 `sccache` 的配置文件中设 `[cache.disk]` 的 `size = "20G"`。
+  - 在 `~/.cargo/config.toml` 的 `[env]` 中设 `SCCACHE_BASEDIRS_GIT_ROOT = 'true'`、`SCCACHE_BASEDIRS_VERBATIM_ENV_DEPS = 'CARGO_MANIFEST_DIR,CARGO_MANIFEST_PATH'` 和 `SCCACHE_CACHE_PROC_MACROS = '1'`，macOS 加设 `ZERO_AR_DATE = '1'`，让各工作树都能命中。不设 `CARGO_INCREMENTAL=1`，`sccache` 遇到它会报错退出。
   - 单个 `target` 超过 15 GB 或 14 天未编译时，清理其中的中间产物。
   - 同一工作树的检查、测试和运行尽量使用同一组特性与参数，共用默认的 `target`。需要隔离时把 `CARGO_TARGET_DIR` 设到临时目录，用完删除。
   - 验证脚本、日志、截图和下载的安装包放临时目录，不放 `target`。工作树用完后连同 `target` 一起删除。
