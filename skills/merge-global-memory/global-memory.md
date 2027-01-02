@@ -67,8 +67,10 @@
   - 在 `~/.cargo/config.toml` 中统一精简调试信息：`[profile.dev]` 设 `debug = 'line-tables-only'`，`[profile.dev.package.'*']` 设 `debug = false`，项目内不重复设置。断点调试需要查看变量时，单次追加 `--config "profile.dev.debug='full'"`。
   - 编译缓存统一用 `sccache`，所有项目和工作树共用，项目内不另设。在 `~/.cargo/config.toml` 中把 `build.rustc-wrapper` 设为它的绝对路径，在 `sccache` 的配置文件中设 `[cache.disk]` 的 `size = "20G"`。
   - 在 `~/.cargo/config.toml` 的 `[env]` 中设 `SCCACHE_BASEDIRS_GIT_ROOT = 'true'`、`SCCACHE_BASEDIRS_VERBATIM_ENV_DEPS = 'CARGO_MANIFEST_DIR,CARGO_MANIFEST_PATH'` 和 `SCCACHE_CACHE_PROC_MACROS = '1'`，macOS 加设 `ZERO_AR_DATE = '1'`，让各工作树都能命中。不设 `CARGO_INCREMENTAL=1`，`sccache` 遇到它会报错退出。
-  - 单个 `target` 超过 15 GB 或 14 天未编译时，清理其中的中间产物。
-  - 同一工作树的检查、测试和运行尽量使用同一组特性与参数，共用默认的 `target`。需要隔离时把 `CARGO_TARGET_DIR` 设到临时目录，用完删除。
+  - 本机 `cargo` 使用 [huacnlee/cargo](https://github.com/huacnlee/cargo)，中间产物统一在 `~/.cargo/targets/`，同一仓库的工作树共用一个目录，依赖由所有项目共用，构建后自动清理。在 `~/.cargo/config.toml` 的 `[build.gc]` 中设 `max-size = '15 GiB'`。`--target-dir` 和 `CARGO_TARGET_DIR` 不生效，官方版用 `cargo.rustup` 调用。
+  - 构建停在 `Blocking waiting for other builds` 且没有 `rustc` 在运行时，结束其中一个 `cargo` 后重新运行。同一仓库的多个工作树不同时运行 `cargo clippy`。
+  - 用官方版编译的 `target` 超过 15 GB 或 14 天未编译时，清理其中的中间产物。
+  - 同一工作树的检查、测试和运行尽量使用同一组特性与参数，共用默认的构建目录。需要隔离时用 `cargo.rustup`，并把 `CARGO_TARGET_DIR` 设到临时目录，用完删除。
   - 验证脚本、日志、截图和下载的安装包放临时目录，不放 `target`。工作树用完后连同 `target` 一起删除。
   - Self-hosted Runner：编译 Rust 的服务器设置每日定时清理，单个 `target` 的中间产物超过 10 GB 或 90 天未编译时清理，正在编译的跳过。检出时设 `clean: false`，再用 `git clean -ffdx -e target/` 清理其余文件。`target`、`CARGO_HOME` 和 `RUSTUP_HOME` 放在实例的 `_work` 内，升级工具链后删除旧版本。
   - 工作流：编译调试或测试产物时设 `CARGO_INCREMENTAL: '0'`、`CARGO_PROFILE_DEV_DEBUG: '0'` 和 `CARGO_PROFILE_TEST_DEBUG: '0'`。
